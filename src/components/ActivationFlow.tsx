@@ -32,8 +32,6 @@ export function ActivationFlow({ lang, catalog: initialCatalog, initialService, 
   const service = initialService; const product = catalog[service]; const postal = service === "postal";
   const copy = copyFor(service, lang);
   const officeHours = product.addons.find(a => a.code === OFFICE_HOURS_ADDON); const hourPrice = officeHours ? formatEur(officeHours.priceCents, lang) : "";
-  // Name tried on the home page plaque: read after the first paint (the server cannot know it), never over typed text.
-  useEffect(() => { const frame = requestAnimationFrame(() => { const name = readPlaqueName(); if (name) setForm(f => f.companyName ? f : { ...f, companyName: name }); }); return () => cancelAnimationFrame(frame); }, []);
   const [cooldown, setCooldown] = useState(0);
   useEffect(() => { if (!cooldown) return; const timer = setTimeout(() => setCooldown(c => c - 1), 1000); return () => clearTimeout(timer); }, [cooldown]);
   const [step, setStep] = useState(1);
@@ -59,6 +57,8 @@ export function ActivationFlow({ lang, catalog: initialCatalog, initialService, 
     representativeResAddress: "", representativeResCap: "", representativeResCity: "", representativeResProv: "",
     months: initialMonths ?? (postal ? 6 : 12), startDate: "", newActivation: !postal, additionalDomiciliation: false, parentCompanyName: "", parentContactSame: true, parentContactFirstName: "", parentContactLastName: "", consent: false, website: "", termsAccepted: false, addons: [], addressType: DEFAULT_ADDRESS_TYPE,
   });
+  // Name tried on the home page plaque: read after the first paint (the server cannot know it), never over typed text.
+  useEffect(() => { const frame = requestAnimationFrame(() => { const name = readPlaqueName(); if (name) setForm(f => f.companyName ? f : { ...f, companyName: name }); }); return () => cancelAnimationFrame(frame); }, []);
 
   const t = {
     steps: [it ? "Dati richiesta" : "Request data", it ? "Verifica SMS" : "SMS verification", it ? "Invio e pagamento" : "Submit & payment", it ? "Conferma" : "Confirmation"],
