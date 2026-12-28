@@ -10,8 +10,8 @@ test("header graphic, text-only footer and two independent price offers", async 
   await expect(page.locator(".footer-brand strong").first()).toHaveCSS("color", "rgb(127, 127, 127)");
   await expect(page.locator(".footer-brand strong").last()).toHaveCSS("color", "rgb(249, 115, 0)");
   await expect(page.locator(".offer-card")).toHaveCount(2);
-  await expect(page.locator("#offer-legal_unit tbody tr")).toHaveCount(6);
-  await expect(page.locator("#offer-postal tbody tr")).toHaveCount(2);
+  await expect(page.locator("#offer-legal_unit .duration-row")).toHaveCount(6);
+  await expect(page.locator("#offer-postal .duration-row")).toHaveCount(2);
   const postal = page.locator("#offer-postal");
   for (const text of ["300,00", "280,00", "540,00", "500,00"]) await expect(postal).toContainText(text);
   await expect(page.locator(".other-services-grid .service-card")).toHaveCount(3);

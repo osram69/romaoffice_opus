@@ -59,8 +59,8 @@ export const ui = {
   it: {
     skip: "Vai al contenuto", nav: "Navigazione principale", menu: "Menu", close: "Chiudi", language: "Cambia lingua",
     home: "Home", offices: "Uffici", domiciliation: "Domiciliazione", pricing: "Tariffe", about: "Chi siamo", contact: "Contatti", gallery: "Gallery", customer: "Area Clienti",
-    activate: "ATTIVA ORA", activateNow: "ATTIVA ONLINE", call: "Chiama ora: 06 2111 6268", discover: "Scopri il servizio", details: "Dettagli",
-    hours: "Orari", hoursCenter: "ORARI CENTRO", hoursSecretary: "ORARI SEGRETERIA", weekdays: "Lun–Ven 8:30–19:00", saturday: "Sabato 8:30–13:00 (su richiesta)", saturdaySecretary: "Sabato: chiusa",
+    askAvailability: "Richiedi disponibilità", askQuote: "Richiedi un preventivo", bookVisit: "Prenota una visita", activateNow: "Attiva online", call: "Chiama ora: 06 2111 6268", discover: "Scopri il servizio", details: "Dettagli",
+    hours: "Orari", hoursCenter: "Orari centro", hoursSecretary: "Orari segreteria", weekdays: "Lun–Ven 8:30–19:00", saturday: "Sabato 8:30–13:00 (su richiesta)", saturdaySecretary: "Sabato: chiusa",
     rights: "Tutti i diritti riservati", trademark: "ROMA OFFICE SHARING è un marchio registrato di Cube Engineering s.r.l.",
     regInfo: "N. ISCR. REG. IMPR. ROMA / C.F. / P. IVA: 12870461006 - REA: RM-1406493",
     revoke: "Puoi revocare il consenso scrivendo a cubeng@pec.it o chiamando +39 06 21116268.",
@@ -70,8 +70,8 @@ export const ui = {
   en: {
     skip: "Skip to content", nav: "Main navigation", menu: "Menu", close: "Close", language: "Change language",
     home: "Home", offices: "Offices", domiciliation: "Business addresses", pricing: "Pricing", about: "About", contact: "Contact", gallery: "Gallery", customer: "Customer Area",
-    activate: "ACTIVATE NOW", activateNow: "ACTIVATE ONLINE", call: "Call now: +39 06 21.11.6268", discover: "Discover the service", details: "Details",
-    hours: "Opening hours", hoursCenter: "CENTRE HOURS", hoursSecretary: "RECEPTION HOURS", weekdays: "Mon–Fri 8:30–19:00", saturday: "Saturday 8:30–13:00 (on request)", saturdaySecretary: "Saturday: closed",
+    askAvailability: "Check availability", askQuote: "Ask for a quote", bookVisit: "Book a visit", activateNow: "Activate online", call: "Call now: +39 06 21.11.6268", discover: "Discover the service", details: "Details",
+    hours: "Opening hours", hoursCenter: "Centre hours", hoursSecretary: "Reception hours", weekdays: "Mon–Fri 8:30–19:00", saturday: "Saturday 8:30–13:00 (on request)", saturdaySecretary: "Saturday: closed",
     rights: "All rights reserved", trademark: "ROMA OFFICE SHARING is a registered trademark of Cube Engineering s.r.l.",
     regInfo: "Rome Company Register No. / Tax Code / VAT No.: 12870461006 - REA: RM-1406493",
     revoke: "You can withdraw consent by emailing cubeng@pec.it or calling +39 06 21116268.",

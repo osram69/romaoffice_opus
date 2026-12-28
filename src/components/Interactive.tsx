@@ -16,7 +16,7 @@ export function ContactForm({ lang }: { lang: Lang }) {
   const labels = {
     name: it ? "Nome e Cognome o Ragione Sociale*" : "Name and Surname or Company Name*", email: "Email*", phone: it ? "Telefono (consigliato)" : "Phone (recommended)",
     subject: it ? "Argomento" : "Subject", message: it ? "Messaggio*" : "Message*", consent: it ? "Acconsento al trattamento dei dati personali" : "I consent to the processing of personal data",
-    submit: it ? "INVIA RICHIESTA" : "SEND ENQUIRY", required: it ? "Campo obbligatorio" : "Required field", invalidEmail: it ? "Inserisci un indirizzo email valido" : "Enter a valid email address",
+    submit: it ? "Invia richiesta" : "Send enquiry", required: it ? "Campo obbligatorio" : "Required field", invalidEmail: it ? "Inserisci un indirizzo email valido" : "Enter a valid email address",
     nameTooShort: it ? "Inserisci almeno 2 caratteri" : "Enter at least 2 characters", messageTooShort: it ? "Il messaggio deve avere almeno 5 caratteri" : "The message must be at least 5 characters long",
   };
   function validateName(value: string) { const v = value.trim(); return !v ? labels.required : v.length < 2 ? labels.nameTooShort : ""; }

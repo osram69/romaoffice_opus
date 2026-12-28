@@ -2,9 +2,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { ArrowUpRight, LockKeyhole, Menu, Phone, X } from "lucide-react";
+import { ArrowUpRight, LockKeyhole, Menu, MessageCircle, Phone, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { alternateFor, contact, hrefFor, resolvePath, ui, type Lang } from "@/lib/site";
+import { alternateFor, contact, hrefFor, resolvePath, ui, whatsAppHref, type Lang } from "@/lib/site";
 import { LegalLinkModal } from "./LegalLinkModal";
 import { CookiePolicyContent, PrivacyNoticeContent } from "./LegalContent";
 
@@ -35,14 +35,14 @@ export function Header({ lang: initialLang }: { lang: Lang; alternate: string })
   return <>
     <a href="#main" className="skip-link">{t.skip}</a>
     <header className="site-header">
-      <div className="header-utility"><div><span>PALAZZO GENTILONI <span aria-hidden="true">·</span> ROMA</span><a href={`tel:${contact.phoneHref}`}><Phone aria-hidden="true" />{t.call}</a></div></div>
+      <div className="header-utility"><div><span>Via Venti Settembre 118, Palazzo Gentiloni</span><a href={`tel:${contact.phoneHref}`}><Phone aria-hidden="true" />{t.call}</a></div></div>
       <div className="header-inner"><Link href={home} className="brand" aria-label={it ? "Roma Office Sharing — Home" : "Roma Office Sharing — Home"}><Image className="brand-logo" src="/LogoFull_trasp.svg" alt="ROMA OFFICESHARING — Business Center" width={580} height={100} priority unoptimized /></Link>
         <nav className="main-nav desktop-nav" aria-label={t.nav}>{links.map(([href, label]) => <Link key={href} href={href} aria-current={href === current ? "page" : undefined}>{label}</Link>)}</nav>
         <div className="header-actions">{languageLinks}<Link href={area} className="customer-link" aria-label={t.customer}><LockKeyhole aria-hidden="true" /><span>{t.customer}</span></Link><a href={`tel:${contact.phoneHref}`} className="phone-pill header-mobile-phone" aria-label={t.call}><Phone aria-hidden="true" /></a><button ref={trigger} className="nav-toggle" onClick={() => setOpen(true)} aria-expanded={open} aria-controls="mobile-navigation" aria-label={t.menu}><Menu /></button></div>
       </div>
     </header>
     <dialog ref={dialog} className="mobile-nav-dialog" id="mobile-navigation" aria-label={t.nav} onCancel={close} onClick={e => { if (e.target === e.currentTarget) close(); }}>
-      <div className="mobile-nav-top"><Image src="/LogoFull_trasp.svg" className="brand-logo" alt="Roma Office Sharing" width={580} height={100} unoptimized /><button onClick={close} aria-label={t.close} autoFocus><X /></button></div><nav aria-label={t.nav}>{links.map(([href, label]) => <Link key={href} href={href} onClick={close} aria-current={href === current ? "page" : undefined}>{label}<ArrowUpRight aria-hidden="true" /></Link>)}</nav><Link href={area} className="button primary mobile-customer-link" onClick={close}><LockKeyhole />{t.customer}</Link><a className="mobile-call" href={`tel:${contact.phoneHref}`}><Phone />{t.call}</a>
+      <div className="mobile-nav-top"><Image src="/LogoFull_trasp.svg" className="brand-logo" alt="Roma Office Sharing" width={580} height={100} unoptimized /><button onClick={close} aria-label={t.close} autoFocus><X /></button></div><nav aria-label={t.nav}>{links.map(([href, label]) => <Link key={href} href={href} onClick={close} aria-current={href === current ? "page" : undefined}>{label}<ArrowUpRight aria-hidden="true" /></Link>)}</nav><Link href={area} className="button primary mobile-customer-link" onClick={close}><LockKeyhole />{t.customer}</Link><div className="mobile-contact"><a className="button secondary" href={`tel:${contact.phoneHref}`}><Phone aria-hidden="true" />{it ? "Chiama" : "Call"}</a><a className="button secondary" href={whatsAppHref(lang)} target="_blank" rel="noopener noreferrer"><MessageCircle aria-hidden="true" />WhatsApp</a></div>{languageLinks}
     </dialog>
   </>;
 }

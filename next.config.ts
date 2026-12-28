@@ -57,6 +57,8 @@ const nextConfig: NextConfig = {
     // Accounting, user-management and password pages: sensitive, per-user, never cached by browsers or proxies.
     const privatePage = [{ key: "Cache-Control", value: "private, no-store" }, { key: "X-Robots-Tag", value: "noindex, nofollow" }];
     return [
+      // Any copy of the site on another host (preview, temporary Hostinger address) stays out of search engines.
+      { source: "/:path*", missing: [{ type: "host", value: "(?:www\\.)?romaofficesharing\\.it" }], headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       { source: "/:path*", headers: [{ key: "X-Content-Type-Options", value: "nosniff" }, { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" }] },
       { source: "/area-clienti.html", headers: [{ key: "Referrer-Policy", value: "no-referrer" }, { key: "X-Frame-Options", value: "DENY" }, { key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       { source: "/en/customer-area.html", headers: [{ key: "Referrer-Policy", value: "no-referrer" }, { key: "X-Frame-Options", value: "DENY" }, { key: "X-Robots-Tag", value: "noindex, nofollow" }] },

@@ -8,6 +8,7 @@ import { copyFor, activationHref, validity, formatEur, quote, offerActive, type 
 import { enabledPaymentMethodsList, type PaymentSettings } from "@/lib/payment-copy";
 import { isValidTaxCode } from "@/lib/codice-fiscale";
 import { codeFitsMonths, type AppliedDiscount, type Promo } from "@/lib/discount-code";
+import { readPlaqueName } from "@/lib/plaque-name";
 import { track, trackOnce } from "@/lib/analytics";
 import { OfferTermsConsent } from "./OfferTerms";
 import { AddressTypeField } from "./AddressTypeField";
@@ -25,12 +26,14 @@ type FormState = {
 type BankDetails = { holder: string; iban: string; bic: string; bank: string; causale: string; amount: string };
 type FinalizeResult = { paymentMethod: string; orderRef: string; shortRef?: string; emailSent: boolean; pdfBase64?: string; message?: string; totalCents?: number; bankTransferDetails?: BankDetails; paymentUnavailable?: boolean; paymentConfirmed?: boolean };
 
-export function ActivationFlow({ lang, catalog: initialCatalog, initialService, paymentSettings, promo = null }: { lang: Lang; catalog: Catalog; initialService: ServiceCode; paymentSettings: PaymentSettings; promo?: Promo | null }) {
+export function ActivationFlow({ lang, catalog: initialCatalog, initialService, initialMonths, paymentSettings, promo = null }: { lang: Lang; catalog: Catalog; initialService: ServiceCode; initialMonths?: number; paymentSettings: PaymentSettings; promo?: Promo | null }) {
   const it = lang === "it";
   const [catalog, setCatalog] = useState(initialCatalog);
   const service = initialService; const product = catalog[service]; const postal = service === "postal";
   const copy = copyFor(service, lang);
   const officeHours = product.addons.find(a => a.code === OFFICE_HOURS_ADDON); const hourPrice = officeHours ? formatEur(officeHours.priceCents, lang) : "";
+  // Name tried on the home page plaque: read after the first paint (the server cannot know it), never over typed text.
+  useEffect(() => { const frame = requestAnimationFrame(() => { const name = readPlaqueName(); if (name) setForm(f => f.companyName ? f : { ...f, companyName: name }); }); return () => cancelAnimationFrame(frame); }, []);
   const [cooldown, setCooldown] = useState(0);
   useEffect(() => { if (!cooldown) return; const timer = setTimeout(() => setCooldown(c => c - 1), 1000); return () => clearTimeout(timer); }, [cooldown]);
   const [step, setStep] = useState(1);
@@ -54,7 +57,7 @@ export function ActivationFlow({ lang, catalog: initialCatalog, initialService, 
     companyExists: postal, companyName: "", companyVat: "", companyTaxCode: "", companyAddress: "", companyCap: "", companyCity: "", companyCountry: it ? "Italia" : "Italy", companyRegister: "", companyPec: "", companySdi: "",
     representativeFirstName: "", representativeLastName: "", representativeRole: it ? "Legale rappresentante" : "Legal representative", representativeTaxCode: "", email: "", phone: "",
     representativeResAddress: "", representativeResCap: "", representativeResCity: "", representativeResProv: "",
-    months: postal ? 6 : 12, startDate: "", newActivation: !postal, additionalDomiciliation: false, parentCompanyName: "", parentContactSame: true, parentContactFirstName: "", parentContactLastName: "", consent: false, website: "", termsAccepted: false, addons: [], addressType: DEFAULT_ADDRESS_TYPE,
+    months: initialMonths ?? (postal ? 6 : 12), startDate: "", newActivation: !postal, additionalDomiciliation: false, parentCompanyName: "", parentContactSame: true, parentContactFirstName: "", parentContactLastName: "", consent: false, website: "", termsAccepted: false, addons: [], addressType: DEFAULT_ADDRESS_TYPE,
   });
 
   const t = {
@@ -85,7 +88,7 @@ export function ActivationFlow({ lang, catalog: initialCatalog, initialService, 
     parentFirstName: it ? "Nome del referente/amministratore di quella società" : "First name of that company's contact/administrator", parentLastName: it ? "Cognome del referente/amministratore di quella società" : "Last name of that company's contact/administrator",
     parentNotVerified: it ? "Non siamo riusciti a verificare la società indicata. Controlla il nome e il referente: lo sconto per domiciliazione aggiuntiva è riservato a chi ha già una domiciliazione attiva con noi con lo stesso referente/amministratore. Se pensi sia un errore contatta la reception al 06 2111 6268, oppure togli la spunta per procedere senza sconto." : "We could not verify the company you entered. Please check the name and the contact person: the additional-address discount is reserved for those who already have an active domiciliation with us with the same contact/administrator. If you think this is a mistake call reception on +39 06 21.11.6268, or untick the option to continue without the discount.",
     consent: it ? "Acconsento al trattamento dei dati personali per la gestione della richiesta e dell’eventuale contratto" : "I consent to the processing of personal data to handle this request and any agreement",
-    sendCode: it ? "INVIA IL CODICE DI VERIFICA" : "SEND VERIFICATION CODE",
+    sendCode: it ? "Invia il codice di verifica" : "Send verification code",
     otpLabel: it ? "Codice ricevuto via SMS (6 cifre)" : "Code received by SMS (6 digits)",
     verify: it ? "VERIFICA IL CODICE" : "VERIFY CODE", resend: it ? "Invia di nuovo" : "Resend",
     back: it ? "Modifica i dati" : "Edit data",
@@ -321,11 +324,18 @@ export function ActivationFlow({ lang, catalog: initialCatalog, initialService, 
     <div className="activation-grid">
       <div className="activation-form">
         {step === 1 && <form noValidate onSubmit={e => { e.preventDefault(); sendCode(); }}>
+          <fieldset><legend>{it ? "Quanto dura il contratto" : "How long the contract lasts"}</legend>
+            <label>{t.duration}*<select value={form.months} onChange={e => setForm({ ...form, months: Number(e.target.value) })}>
+              {product.tiers.map(tier => <option key={tier.months} value={tier.months}>{copy.months(tier.months)} — {formatEur(offerActive(product) ? (tier.offerCents ?? tier.listCents) : tier.listCents, lang)} {it ? "+ IVA" : "+ VAT"}</option>)}
+            </select></label>
+            {!postal && (product.smart3x24Active || product.smart6x24Active) && <div className="smart-start-note form-note">{it ? "Cerchi il contratto Smart-Start (3+24 o 6+24)? Ha una struttura a due tranche non gestibile dal pagamento automatico: richiedilo qui o per telefono." : "Looking for the Smart-Start agreement (3+24 or 6+24)? It has a two-instalment structure the automatic checkout can't handle: request it here or by phone."} <ManualRequestModal product={product} lang={lang} linkStyle /></div>}
+          </fieldset>
+
           <fieldset><legend>{t.companyTitle}</legend>
             <p className="form-note">{t.companyHint}</p>
             {!postal && <label className="check-label"><input type="checkbox" checked={form.companyExists} onChange={e => setForm({ ...form, companyExists: e.target.checked, ...(e.target.checked ? {} : { addressType: DEFAULT_ADDRESS_TYPE, termsAccepted: false }) })} /> <span>{t.companyExists}</span></label>}
             {!postal && form.companyExists && <AddressTypeField lang={lang} value={form.addressType} hourPrice={hourPrice} onChange={addressType => setForm(f => ({ ...f, addressType, termsAccepted: false }))} />}
-            <label>{t.companyName}*<input id="field-companyName" value={form.companyName} onChange={e => setForm({ ...form, companyName: e.target.value })} onBlur={e => setFieldError("companyName", validateCompanyNameField(e.target.value))} required {...aria("companyName")} />{err("companyName")}</label>
+            <label>{t.companyName}*<input id="field-companyName" value={form.companyName} onChange={e => setForm({ ...form, companyName: e.target.value })} onBlur={e => setFieldError("companyName", validateCompanyNameField(e.target.value))} autoComplete="organization" required {...aria("companyName")} />{err("companyName")}</label>
             {(postal || form.companyExists) && <>
               <div className="form-grid">
                 <label>{t.companyVat}<input value={form.companyVat} onChange={e => setForm({ ...form, companyVat: e.target.value })} /></label>
@@ -333,7 +343,7 @@ export function ActivationFlow({ lang, catalog: initialCatalog, initialService, 
               </div>
               <label>{t.companyAddress}<input value={form.companyAddress} onChange={e => setForm({ ...form, companyAddress: e.target.value })} autoComplete="street-address" /></label>
               <div className="form-grid">
-                <label>{t.companyCap}<input value={form.companyCap} maxLength={10} onChange={e => setForm({ ...form, companyCap: e.target.value })} autoComplete="postal-code" /></label>
+                <label>{t.companyCap}<input value={form.companyCap} inputMode="numeric" maxLength={10} onChange={e => setForm({ ...form, companyCap: e.target.value })} autoComplete="postal-code" /></label>
                 <label>{t.companyCity}<input value={form.companyCity} maxLength={80} onChange={e => setForm({ ...form, companyCity: e.target.value })} autoComplete="address-level2" /></label>
               </div>
               <label>{t.companyCountry}<input value={form.companyCountry} maxLength={60} onChange={e => setForm({ ...form, companyCountry: e.target.value })} autoComplete="country-name" /></label>
@@ -360,7 +370,7 @@ export function ActivationFlow({ lang, catalog: initialCatalog, initialService, 
             {askResidence && <>
               <label>{t.resAddress}*<input id="field-representativeResAddress" value={form.representativeResAddress} maxLength={240} autoComplete="street-address" onChange={e => setForm({ ...form, representativeResAddress: e.target.value })} onBlur={e => setFieldError("representativeResAddress", validateFilled(e.target.value))} {...aria("representativeResAddress")} />{err("representativeResAddress")}</label>
               <div className="form-grid">
-                <label>{t.resCap}*<input id="field-representativeResCap" value={form.representativeResCap} maxLength={10} autoComplete="postal-code" onChange={e => setForm({ ...form, representativeResCap: e.target.value })} onBlur={e => setFieldError("representativeResCap", validateFilled(e.target.value))} {...aria("representativeResCap")} />{err("representativeResCap")}</label>
+                <label>{t.resCap}*<input id="field-representativeResCap" value={form.representativeResCap} inputMode="numeric" maxLength={10} autoComplete="postal-code" onChange={e => setForm({ ...form, representativeResCap: e.target.value })} onBlur={e => setFieldError("representativeResCap", validateFilled(e.target.value))} {...aria("representativeResCap")} />{err("representativeResCap")}</label>
                 <label>{t.resCity}*<input id="field-representativeResCity" value={form.representativeResCity} maxLength={80} autoComplete="address-level2" onChange={e => setForm({ ...form, representativeResCity: e.target.value })} onBlur={e => setFieldError("representativeResCity", validateFilled(e.target.value))} {...aria("representativeResCity")} />{err("representativeResCity")}</label>
               </div>
               <label>{t.resProv}*<input id="field-representativeResProv" value={form.representativeResProv} maxLength={2} autoComplete="address-level1" onChange={e => setForm({ ...form, representativeResProv: e.target.value.toUpperCase() })} onBlur={e => setFieldError("representativeResProv", validateProvField(e.target.value))} {...aria("representativeResProv")} />{err("representativeResProv")}
@@ -373,11 +383,7 @@ export function ActivationFlow({ lang, catalog: initialCatalog, initialService, 
             </div>
           </fieldset>
 
-          <fieldset><legend>{copy.name}</legend>
-            <label>{t.duration}*<select value={form.months} onChange={e => setForm({ ...form, months: Number(e.target.value) })}>
-              {product.tiers.map(tier => <option key={tier.months} value={tier.months}>{copy.months(tier.months)} — {formatEur(offerActive(product) ? (tier.offerCents ?? tier.listCents) : tier.listCents, lang)} {it ? "+ IVA" : "+ VAT"}</option>)}
-            </select></label>
-            {!postal && (product.smart3x24Active || product.smart6x24Active) && <div className="smart-start-note form-note">{it ? "Cerchi il contratto Smart-Start (3+24 o 6+24)? Ha una struttura a due tranche non gestibile dal pagamento automatico: richiedilo qui o per telefono." : "Looking for the Smart-Start agreement (3+24 or 6+24)? It has a two-instalment structure the automatic checkout can't handle: request it here or by phone."} <ManualRequestModal product={product} lang={lang} linkStyle /></div>}
+          <fieldset><legend>{it ? "Decorrenza e consensi" : "Start date and consent"}</legend>
             <label>{t.startDate}*<input type="date" value={form.startDate} min={startDateMin(pastMonths)} onChange={e => setForm({ ...form, startDate: e.target.value })} onBlur={e => setFieldError("startDate", validateStartDateField(e.target.value))} {...aria("startDate")} {...(tooShort ? { "aria-invalid": true, "aria-describedby": "err-startDate" } : {})} />{pastMonths > 0 && <span className="form-note">{pastMonths === 48 ? t.pastStartHint : t.monthStartHint}</span>}{tooShort ? <span id="err-startDate" className="field-error" role="alert">{t.startDateExpired}</span> : errors.startDate !== t.startDateExpired && err("startDate")}</label>
             {!postal && product.newActivationDiscountEnabled && product.tiers.some(x => x.newActivation) && <label className="check-label"><input type="checkbox" checked={form.newActivation} onChange={e => setForm({ ...form, newActivation: e.target.checked })} /> <span>{t.newActivation}</span></label>}
             {!postal && product.additionalDiscountEnabled && product.tiers.some(x => x.additionalDomiciliation) && <label className="check-label"><input type="checkbox" checked={form.additionalDomiciliation} onChange={e => setForm({ ...form, additionalDomiciliation: e.target.checked })} /> <span>{t.additional}</span></label>}
@@ -462,7 +468,7 @@ export function ActivationFlow({ lang, catalog: initialCatalog, initialService, 
         <div aria-live="polite" className={`form-status ${status ? "" : "idle"}`}>{status}</div>
       </div>
 
-      <aside className="activation-summary" aria-label={it ? "Riepilogo prezzi" : "Price summary"}>
+      <aside id="riepilogo" className="activation-summary" aria-label={it ? "Riepilogo prezzi" : "Price summary"}>
         <h3>{copy.name}</h3>
         <p className="form-note">{copy.description}</p>
         {priced && <>
@@ -504,6 +510,7 @@ export function ActivationFlow({ lang, catalog: initialCatalog, initialService, 
         </ul>
       </aside>
     </div>
+    {priced && step < 4 && <div className="mobile-total"><span>{copy.months(priced.months)}, {it ? "IVA inclusa" : "VAT included"}<b>{formatEur(priced.totalCents, lang)}</b></span><a href="#riepilogo">{it ? "Vedi il dettaglio" : "See the breakdown"}</a></div>}
   </div>;
 }
 
